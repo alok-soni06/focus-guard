@@ -13,6 +13,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import java.util.List;
+import android.view.LayoutInflater;
+import com.google.android.material.textfield.TextInputEditText;
 
 public class AppAdapter extends RecyclerView.Adapter<AppAdapter.ViewHolder> {
     private final Context context;
@@ -61,31 +63,35 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.ViewHolder> {
     }
 
     private void showTimerDialog(AppModel app, ViewHolder holder) {
-        EditText input = new EditText(context);
-        input.setInputType(InputType.TYPE_CLASS_NUMBER);
-        input.setHint("Minutes (e.g., 15)");
+        View dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_timer, null);
+        TextInputEditText input = dialogView.findViewById(R.id.etMinutes);
+
         int currentLimit = prefs.getLimitMinutes(app.packageName);
         if (currentLimit > 0) {
             input.setText(String.valueOf(currentLimit));
+            input.setSelection(input.getText().length());
         }
 
         new AlertDialog.Builder(context)
                 .setTitle("Set Timer for " + app.name)
-                .setMessage("Enter daily limit in minutes (you will get a 2-minute warning before blocking):")
-                .setView(input)
+                .setView(dialogView)
                 .setPositiveButton("Save", (dialog, which) -> {
-                    String val = input.getText().toString().trim();
+                    String val = input.getText() != null ? input.getText().toString().trim() : "";
                     if (!val.isEmpty()) {
                         int minutes = Integer.parseInt(val);
                         if (minutes > 0) {
                             prefs.setLimitMinutes(app.packageName, minutes);
                             prefs.setEnabled(app.packageName, true);
                             prefs.resetAppUsage(app.packageName);
-                            notifyItemChanged(holder.getAdapterPosition());
+                            int pos = holder.getBindingAdapterPosition();
+                            if (pos != RecyclerView.NO_POSITION) notifyItemChanged(pos);
                         }
                     }
                 })
-                .setNegativeButton("Cancel", (dialog, which) -> notifyItemChanged(holder.getAdapterPosition()))
+                .setNegativeButton("Cancel", (dialog, which) -> {
+                    int pos = holder.getBindingAdapterPosition();
+                    if (pos != RecyclerView.NO_POSITION) notifyItemChanged(pos);
+                })
                 .show();
     }
 

@@ -4,6 +4,10 @@ import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import androidx.core.graphics.Insets;
+import android.view.View;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -19,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+
 public class MainActivity extends AppCompatActivity {
     private PrefsHelper prefs;
     private AppAdapter adapter;
@@ -28,6 +33,15 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        View root = findViewById(R.id.rootLayout);
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            androidx.core.graphics.Insets bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars());
+            v.setPadding(16 * (int) getResources().getDisplayMetrics().density,
+                    bars.top + 16,
+                    16 * (int) getResources().getDisplayMetrics().density,
+                    bars.bottom + 16);
+            return insets;
+        });
 
         prefs = new PrefsHelper(this);
         tvStatus = findViewById(R.id.tvStatus);
