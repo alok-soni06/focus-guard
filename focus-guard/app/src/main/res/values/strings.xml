@@ -1,4 +1,0 @@
-<resources>
-    <string name="app_name">FocusGuard</string>
-    <string name="accessibility_service_description">Monitors the currently open app so FocusGuard can warn you 2 minutes before your timer ends and block the app when time is up.</string>
-</resources>
